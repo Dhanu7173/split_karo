@@ -21,6 +21,7 @@ npm run dev
 | --- | --- |
 | `VITE_SUPABASE_URL` | Project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key. Safe in the browser; Row Level Security protects the data |
+| `VITE_CONTACT_EMAIL` | Contact address shown publicly on `/privacy` and `/delete-account` |
 
 Never put the `service_role` / `sb_secret_` key in this app. Nothing here needs it.
 
@@ -66,6 +67,8 @@ The database tests need no Docker or network.
 - Only the person who added an expense can edit or delete it; admins cannot.
 - Expenses are frozen once a trip is completed, or once someone on the expense has left.
 - Leaving or removing someone requires a zero balance and no pending payment. Removal also resets the invite link.
+- Only an admin can delete a trip, and only once every balance is zero. Someone alone on a trip can delete it at any time.
+- Deleting an account erases the person but keeps shared expenses under "Deleted user". Others can clear a balance with a deleted account without confirmation. Deleting a user in the Supabase dashboard does the same, apart from their image files.
 - Phone numbers are visible only to their owner.
 - Avatars and trip covers are readable by anyone with their random URL. Receipts are private to the trip.
 

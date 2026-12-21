@@ -26,9 +26,10 @@ export function SettlementDialog({ payment, trigger }: { payment: SuggestedPayme
 
 function SettlementForm({ payment, onDone }: { payment: SuggestedPayment; onDone: () => void }) {
   const { id: me } = useUser()
-  const { nameOf } = useNames()
+  const { nameOf, profileOf } = useNames()
   const { currency } = payment
   const receiving = payment.to === me
+  const otherDeleted = !!profileOf(receiving ? payment.from : payment.to)?.deleted_at
   // One key per opened dialog: pressing the button twice records one payment.
   const [key] = useState(() => crypto.randomUUID())
   const schema = z.object({
@@ -43,14 +44,14 @@ function SettlementForm({ payment, onDone }: { payment: SuggestedPayment; onDone
   })
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { amount: toDecimalString(payment.amount, currency), method: 'online' as PaymentMethod, date: today(), notes: '' } })
   const { errors } = form.formState
-  const save = useTripMutation(recordSettlement, { success: receiving ? 'Payment recorded' : `Recorded. Waiting for ${nameOf(payment.to)} to confirm`, onSuccess: onDone })
+  const save = useTripMutation(recordSettlement, { success: receiving || otherDeleted ? 'Payment recorded' : `Recorded. Waiting for ${nameOf(payment.to)} to confirm`, onSuccess: onDone })
 
   return (
     <>
       <DialogHeader>
         <DialogTitle>{receiving ? `Payment from ${nameOf(payment.from)}` : `Payment to ${nameOf(payment.to)}`}</DialogTitle>
         <DialogDescription>
-          {receiving ? 'Record this only once you have the money. It updates balances straight away.' : `TripSplit does not move money. Pay first, then record it here; balances change once ${nameOf(payment.to)} confirms.`}
+          {otherDeleted ? 'This person deleted their account. Recording this clears the balance straight away.' : receiving ? 'Record this only once you have the money. It updates balances straight away.' : `TripSplit does not move money. Pay first, then record it here; balances change once ${nameOf(payment.to)} confirms.`}
         </DialogDescription>
       </DialogHeader>
       <form noValidate className="space-y-4" onSubmit={form.handleSubmit((v) => save.mutate({

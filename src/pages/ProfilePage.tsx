@@ -50,6 +50,10 @@ export default function ProfilePage() {
             <ConfirmDialog trigger={<Button variant="outline"><LogOut /> Sign out</Button>} title="Sign out with unsynced expenses?" description={`${items.length} not synced yet. They stay on this device and sync when you sign back in here.`} confirm="Sign out" onConfirm={() => void signOut()} />
           ) : <Button variant="outline" onClick={() => void signOut()}><LogOut /> Sign out</Button>}
         </div>
+        <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <Link to="/privacy" className="font-medium text-primary underline-offset-4 hover:underline">Privacy policy</Link>
+          <Link to="/delete-account" className="font-medium text-destructive underline-offset-4 hover:underline">Delete account</Link>
+        </p>
       </div>
     </Page>
   )

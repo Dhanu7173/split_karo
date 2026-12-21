@@ -1,6 +1,7 @@
 import { fetchAll, supabase, unwrap } from '@/lib/supabase'
 import type { Balance, GroupMember, GroupRole, GroupSummary, InvitePreview } from '@/types'
 import { toMinor } from '@/utils/money'
+import { clearDeletedTripFiles } from './storageService'
 
 export interface GroupInput {
   name: string
@@ -17,7 +18,7 @@ export const listGroups = () => unwrap<GroupSummary[]>(supabase.rpc('get_my_grou
 /** Members of all my trips, former ones included so history keeps its names. */
 export const listMembers = () =>
   fetchAll<GroupMember>((from, to) =>
-    supabase.from('group_members').select('*, profile:profiles!inner(id, full_name, email, avatar_url)').order('joined_at').order('id').range(from, to))
+    supabase.from('group_members').select('*, profile:profiles!inner(id, full_name, email, avatar_url, deleted_at)').order('joined_at').order('id').range(from, to))
 
 type BalanceRow = Record<'group_id' | 'user_id' | 'currency', string> &
   Record<'total_paid' | 'total_share' | 'settled_out' | 'settled_in' | 'net', number>
@@ -58,6 +59,12 @@ export const removeMember = (groupId: string, userId: string) =>
   unwrap<null>(supabase.rpc('remove_member', { p_group_id: groupId, p_user_id: userId }))
 export const setMemberRole = (groupId: string, userId: string, role: GroupRole) =>
   unwrap<null>(supabase.rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role }))
+
+/** Deletes the trip for everyone, then its receipt files. */
+export async function deleteGroup(groupId: string) {
+  await unwrap(supabase.rpc('delete_group', { p_group_id: groupId }))
+  await clearDeletedTripFiles()
+}
 
 export const formatInviteCode = (code: string) => code.replace(/(.{4})(?=.)/g, '$1-')
 export const inviteLink = (code: string) => `${window.location.origin}/join/${code}`

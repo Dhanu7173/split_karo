@@ -35,6 +35,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
           <p className="mt-2 mb-7 text-muted-foreground">{subtitle}</p>
           {children}
           {footer && <p className="mt-7 text-sm text-muted-foreground">{footer}</p>}
+          <p className="mt-4 text-sm"><Link to="/privacy" className="text-muted-foreground underline underline-offset-4">Privacy policy</Link></p>
         </div>
       </main>
     </div>

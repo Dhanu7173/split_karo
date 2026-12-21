@@ -23,6 +23,7 @@ export function describeActivity(log: ActivityLog, nameOf: (id: string) => strin
     case 'member_joined': return 'joined the trip'
     case 'member_left': return 'left the trip'
     case 'member_invited': return 'sent an invitation'
+    case 'member_deleted': return 'deleted their account'
     case 'member_removed': return `removed ${m.name}`
     case 'role_changed': return `made ${m.name} ${m.role === 'admin' ? 'an admin' : 'a member'}`
     case 'expense_created': return `added ${m.title} · ${money()}`

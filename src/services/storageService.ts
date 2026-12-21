@@ -41,3 +41,30 @@ export async function getReceiptUrl(path: string): Promise<string> {
   const data = await unwrap<{ signedUrl: string }>(supabase.storage.from('receipts').createSignedUrl(path, 600))
   return data.signedUrl
 }
+
+/** Removes every file directly inside a folder. */
+export async function emptyFolder(bucket: string, folder: string) {
+  for (;;) {
+    const files = await unwrap<{ name: string }[]>(supabase.storage.from(bucket).list(folder, { limit: 100 }))
+    if (!files.length) return
+    const removed = await unwrap<unknown[]>(supabase.storage.from(bucket).remove(files.map((f) => `${folder}/${f.name}`)))
+    if (!removed.length) throw new Error(`Could not empty ${bucket}/${folder}`)
+  }
+}
+
+/**
+ * Clears the receipts of trips this user deleted. The files are unreachable
+ * from the moment the trip is gone, so a failure here is not shown; the app
+ * tries again the next time it opens.
+ */
+export async function clearDeletedTripFiles() {
+  try {
+    const trips = await unwrap<{ group_id: string }[]>(supabase.from('trip_purges').select('group_id'))
+    for (const { group_id } of trips) {
+      await emptyFolder('receipts', group_id)
+      await unwrap(supabase.from('trip_purges').delete().eq('group_id', group_id))
+    }
+  } catch (error) {
+    console.warn('Receipt files will be cleared later', error)
+  }
+}

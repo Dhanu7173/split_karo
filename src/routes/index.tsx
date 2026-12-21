@@ -25,6 +25,8 @@ const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
 const ActivityPage = lazy(() => import('@/pages/ActivityPage'))
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
+const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
+const DeleteAccountPage = lazy(() => import('@/pages/DeleteAccountPage'))
 const JoinPage = lazy(() => import('@/pages/JoinPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
@@ -43,6 +45,8 @@ export const router = createBrowserRouter([
         ],
       },
       { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/delete-account', element: <DeleteAccountPage /> },
       {
         element: <RequireAuth />,
         children: [

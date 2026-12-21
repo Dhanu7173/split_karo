@@ -18,8 +18,8 @@ export function useRealtime(userId: string, onOpen: (link: string) => void) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, ({ new: row }) => {
         const n = row as AppNotification
         void queryClient.invalidateQueries({ queryKey: ['notifications'] })
-        // A removed member stops receiving activity, so refresh from here too.
-        if (n.type === 'member_removed') invalidateTripData()
+        // Someone who lost access stops receiving activity, so refresh from here too.
+        if (n.type === 'member_removed' || n.type === 'trip_deleted') invalidateTripData()
         toast(n.title, { description: n.message, action: n.link ? { label: 'View', onClick: () => onOpen(n.link!) } : undefined })
       })
       .subscribe((status) => {

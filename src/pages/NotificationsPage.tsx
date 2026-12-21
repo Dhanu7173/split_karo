@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { BellOff, Handshake, Receipt, Ticket, Users } from 'lucide-react'
+import { BellOff, Handshake, Receipt, Ticket, Trash2, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Page } from '@/components/common/Page'
@@ -13,7 +13,7 @@ import { markNotificationsRead } from '@/services/activityService'
 import type { AppNotification } from '@/types'
 import { timeAgo } from '@/utils/dates'
 
-const iconFor = (type: string) => (type.startsWith('expense') ? Receipt : type.startsWith('settlement') ? Handshake : type === 'group_invitation' ? Ticket : Users)
+const iconFor = (type: string) => (type.startsWith('expense') ? Receipt : type.startsWith('settlement') ? Handshake : type === 'group_invitation' ? Ticket : type === 'trip_deleted' ? Trash2 : Users)
 
 export default function NotificationsPage() {
   const query = useNotifications()

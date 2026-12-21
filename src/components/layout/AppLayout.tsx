@@ -1,5 +1,5 @@
 import { Bell, ChartNoAxesColumn, CloudOff, Handshake, House, Luggage, Plus, RefreshCw, ScrollText, UserRound, type LucideIcon } from 'lucide-react'
-import { Suspense, useCallback } from 'react'
+import { Suspense, useCallback, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ListSkeleton } from '@/components/common/States'
@@ -10,6 +10,7 @@ import { useOnline } from '@/hooks/useOnline'
 import { useRealtime } from '@/hooks/useRealtime'
 import { useGroups, useMembers, useNotifications, useProfile } from '@/hooks/useTrips'
 import { cn } from '@/lib/utils'
+import { clearDeletedTripFiles } from '@/services/storageService'
 
 const DESKTOP: [string, string, LucideIcon][] = [
   ['/', 'Dashboard', House], ['/trips', 'My trips', Luggage], ['/settlements', 'Settlements', Handshake],
@@ -36,6 +37,9 @@ function Shell() {
   // Loaded here so that adding an expense works offline from any screen.
   useGroups()
   useMembers()
+  useEffect(() => {
+    if (navigator.onLine) void clearDeletedTripFiles()
+  }, [])
   const { data: profile } = useProfile()
   const tripId = useMatch('/trips/:groupId/*')?.params.groupId
   const addPath = tripId && tripId !== 'new' ? `/trips/${tripId}/expenses/new` : '/add'

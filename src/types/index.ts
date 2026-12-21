@@ -19,7 +19,7 @@ export interface Profile {
   updated_at: string
 }
 
-export type PersonSummary = Pick<Profile, 'id' | 'full_name' | 'email' | 'avatar_url'>
+export type PersonSummary = Pick<Profile, 'id' | 'full_name' | 'email' | 'avatar_url'> & { deleted_at: string | null }
 
 export interface GroupSummary {
   id: string

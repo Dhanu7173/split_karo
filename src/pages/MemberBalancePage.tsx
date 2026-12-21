@@ -37,7 +37,7 @@ export default function MemberBalancePage() {
         <div className="surface">
           <div className="flex items-center gap-4 p-5">
             <UserAvatar id={userId} name={member.profile.full_name} url={member.profile.avatar_url} className="size-14" />
-            <div className="min-w-0"><BalanceText balances={own} person={userId === me ? 'You' : 'They'} className="text-lg" /><p className="truncate text-sm text-muted-foreground">{member.profile.email}{member.status !== 'active' && ' · no longer in this trip'}</p></div>
+            <div className="min-w-0"><BalanceText balances={own} person={userId === me ? 'You' : 'They'} className="text-lg" /><p className="truncate text-sm text-muted-foreground">{[member.profile.email, member.status !== 'active' && 'No longer in this trip'].filter(Boolean).join(' · ')}</p></div>
           </div>
           {own.map((b) => (
             <dl key={b.currency} className="money space-y-1.5 border-t px-5 py-4 text-sm">

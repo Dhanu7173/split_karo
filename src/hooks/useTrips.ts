@@ -46,6 +46,8 @@ export function useTrip(groupId: string) {
       group: groups.data?.find((g) => g.id === groupId),
       activeMembers: all.filter((m) => m.status === 'active'),
       members: all,
+      /** Members to show with a balance: current ones, and former ones with money still open. */
+      balanceMembers: all.filter((m) => m.status === 'active' || tripBalances.some((b) => b.userId === m.user_id && b.net !== 0)),
       balances: tripBalances,
       myBalances: tripBalances.filter((b) => b.userId === me),
       settlements: settlements.data?.filter((s) => s.group_id === groupId) ?? [],

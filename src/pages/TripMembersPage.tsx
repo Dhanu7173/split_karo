@@ -17,7 +17,7 @@ import { formatDate } from '@/utils/dates'
 import { useTripContext } from './TripLayout'
 
 export default function TripMembersPage() {
-  const { group, activeMembers, balances } = useTripContext()
+  const { group, balanceMembers, balances } = useTripContext()
   const { id: me } = useUser()
   const [removing, setRemoving] = useState<GroupMember | null>(null)
   const role = useTripMutation((m: GroupMember) => setMemberRole(group.id, m.user_id, m.role === 'admin' ? 'member' : 'admin'), { success: 'Role updated' })
@@ -27,7 +27,7 @@ export default function TripMembersPage() {
     <div className="space-y-6">
       {group.status === 'active' && <InviteCard group={group} />}
       <ul className="grid gap-4 md:grid-cols-2">
-        {activeMembers.map((m) => {
+        {balanceMembers.map((m) => {
           const own = balances.filter((b) => b.userId === m.user_id)
           const isMe = m.user_id === me
           return (
@@ -37,10 +37,10 @@ export default function TripMembersPage() {
                 <div className="min-w-0 flex-1">
                   <Link to={m.user_id} className="font-semibold hover:underline">{m.profile.full_name}{isMe && ' (you)'}</Link>
                   <p className="truncate text-sm text-muted-foreground">{m.profile.email}</p>
-                  <p className="text-sm text-muted-foreground">Joined {formatDate(m.joined_at)}</p>
+                  <p className="text-sm text-muted-foreground">{m.status === 'active' ? `Joined ${formatDate(m.joined_at)}` : 'No longer in this trip'}</p>
                 </div>
                 {m.role === 'admin' && <Badge variant="secondary">Admin</Badge>}
-                {group.my_role === 'admin' && !isMe && (
+                {group.my_role === 'admin' && !isMe && m.status === 'active' && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="-mt-2 -mr-3" aria-label={`Manage ${m.profile.full_name}`}><EllipsisVertical /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end">

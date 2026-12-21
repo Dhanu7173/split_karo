@@ -15,7 +15,7 @@ import { useNames } from '@/hooks/useTrips'
 import { useTripContext } from './TripLayout'
 
 export default function TripOverviewPage() {
-  const { group, activeMembers, balances, myBalances } = useTripContext()
+  const { group, activeMembers, balanceMembers, balances, myBalances } = useTripContext()
   const { id: me } = useUser()
   const { nameOf } = useNames()
   const expenses = useExpenseList(group.id, { sort: 'newest' })
@@ -41,7 +41,7 @@ export default function TripOverviewPage() {
       <div className="min-w-0 space-y-8">
         <Section title="Balances" action={more('settlements', 'Settle up')}>
           <ul className="surface divide-y">
-            {activeMembers.map((m) => (
+            {balanceMembers.map((m) => (
               <li key={m.id}><Link to={`members/${m.user_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-accent/60">
                 <UserAvatar id={m.user_id} name={m.profile.full_name} url={m.profile.avatar_url} className="size-9" />
                 <span className="min-w-0 flex-1 truncate font-medium">{nameOf(m.user_id)}</span>
