@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { clearLocalData } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 
@@ -11,6 +12,14 @@ interface AuthState {
   user: AuthUser | null
 }
 const AuthContext = createContext<(AuthState & { signOut: () => Promise<void> }) | null>(null)
+
+// Google and email links report failures in the address they return to. Read it
+// at startup, before routing or supabase-js rewrites the address.
+const returned = new URLSearchParams(`${window.location.search.slice(1)}&${window.location.hash.slice(1)}`)
+let returnError = returned.get('error') && {
+  cancelled: returned.get('error') === 'access_denied' && !returned.get('error_code'),
+  detail: returned.get('error_description'),
+}
 
 const LAST_USER = 'tripsplit:last-user'
 function readLastUser(): AuthUser | null {
@@ -31,6 +40,15 @@ function initialState(): AuthState {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(initialState)
+
+  useEffect(() => {
+    if (!returnError) return
+    if (!returnError.cancelled) {
+      console.error('Sign-in link failed:', returnError.detail)
+      toast.error('Sign-in did not finish', { description: 'The link may have expired or already been used. Please try again.' })
+    }
+    returnError = null
+  }, [])
 
   useEffect(() => {
     const signedIn = (session: { user: { id: string; email?: string } }) => {
